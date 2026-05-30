@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Quick Launch</title>
+<style>
+  :root{
+    --bg:#0f1720; --card:#0b1220; --muted:#94a3b8; --accent:#60a5fa;
+    --size:clamp(64px, 12vmin, 120px);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#071027 0%,var(--bg) 100%);color:#fff}
+  .wrap{
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .phone {
+    width:clamp(320px,44vmin,420px);
+    background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);
+    border:1px solid rgba(255,255,255,0.04);
+    border-radius:28px; padding:18px;
+    box-shadow:0 10px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+  }
+  .status {
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;
+    font-size:13px; color:var(--muted)
+  }
+  .grid {
+    display:grid; grid-template-columns:repeat(2,1fr); gap:14px;
+  }
+  .tile{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px; padding:14px; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:8px; min-height:calc(var(--size) * 0.9);
+    transition:transform .12s ease, box-shadow .12s ease;
+    cursor:pointer; border:1px solid rgba(255,255,255,0.03);
+  }
+  .tile:active{transform:translateY(2px) scale(.997); box-shadow:0 4px 18px rgba(0,0,0,0.45) inset}
+  .icon{
+    width:var(--size); height:var(--size); border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-size:28px; color:#fff;
+  }
+  .label{font-weight:600; color:#e6eef8; font-size:14px}
+  /* small captions */
+  .sub{font-size:12px;color:var(--muted); margin-top:10px; text-align:center}
+  /* calculator modal */
+  .calc-backdrop{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(2,6,23,0.6); z-index:40}
+  .calc{background:linear-gradient(180deg,#0b1220,#071027); border-radius:12px; padding:12px; width:320px; max-width:92vw; color:#fff; box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+  .disp{background:#071226;padding:10px;border-radius:8px;text-align:right;font-size:24px;color:#e6eef8;min-height:48px;margin-bottom:8px;overflow:auto}
+  .kbd{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .k{padding:12px;border-radius:8px;background:linear-gradient(180deg,#0f1728,#071226);text-align:center;cursor:pointer;user-select:none}
+  .k:active{transform:translateY(2px)}
+  @media(min-width:900px){
+    .wrap{padding:40px}
+    .phone{width:420px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" role="application" aria-label="Quick Launch">
+    <div class="status">
+      <div>9:41</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="width:8px;height:8px;border-radius:50%;background:#34d399"></div>
+        <div style="font-size:12px;color:var(--muted)">Wi‑Fi</div>
+      </div>
+    </div>
+
+    <div class="grid" id="grid">
+      <a class="tile" href="https://www.google.com" target="_blank" rel="noopener noreferrer" aria-label="Open Google">
+        <div class="icon" style="background:linear-gradient(135deg,#34d399,#10b981)">
+          <!-- Google G -->
+          <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden>
+            <path d="M44 20.5H24v7.5h11.9C34.6 31.9 30.9 35 26 35c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.3 0 6.3 1.2 8.6 3.3l5.8-5.8C35.2 3 30.9 1 26 1 12.7 1 2 11.7 2 25s10.7 24 24 24 24-10.7 24-24c0-1.6-.2-3.1-.6-4.5z" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="label">Google</div>
+      </a>
+
+      <a class="tile" href="https://www.lego.com" target="_blank" rel="noopener noreferrer" aria-label="Open LEGO">
+        <div class="icon" style="background:linear-gradient(135deg,#ffb020,#ff4d6d);">
+          <!-- simplified LEGO brick -->
+          <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden>
+            <rect x="8" y="18" width="48" height="28" rx="4" fill="#fff"/>
+            <circle cx="20" cy="14" r="4" fill="#fff"/>
+            <circle cx="32" cy="14" r="4" fill="#fff"/>
+            <circle cx="44" cy="14" r="4" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="label">LEGO</div>
+      </a>
+
+      <div class="tile" id="openCalc" role="button" tabindex="0" aria-label="Open calculator">
+        <div class="icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">
+          <!-- calculator icon -->
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <rect x="4" y="3" width="16" height="18" rx="2" fill="#fff"/>
+            <rect x="7" y="7" width="10" height="3" rx="1" fill="#6366f1"/>
+            <g fill="#6366f1">
+              <rect x="7" y="12" width="3" height="3" rx="0.6"/>
+              <rect x="11" y="12" width="3" height="3" rx="0.6"/>
+              <rect x="15" y="12" width="3" height="3" rx="0.6"/>
+              <rect x="7" y="16" width="3" height="3" rx="0.6"/>
+              <rect x="11" y="16" width="3" height="3" rx="0.6"/>
+              <rect x="15" y="16" width="3" height="3" rx="0.6"/>
+            </g>
+          </svg>
+        </div>
+        <div class="label">Calculator</div>
+      </div>
+
+      <a class="tile" href="https://duck.ai" target="_blank" rel="noopener noreferrer" aria-label="Open Duck.ai">
+        <div class="icon" style="background:linear-gradient(135deg,#06b6d4,#06b6d4)">
+          <!-- duck icon simplified -->
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M4 12c0-3.3 4-6 9-6s9 2.7 9 6-4 6-9 6S4 15.3 4 12z" fill="#fff"/>
+            <circle cx="15" cy="10" r="1.2" fill="#06b6d4"/>
+          </svg>
+        </div>
+        <div class="label">Duck.ai</div>
+      </a>
+    </div>
+
+    <div class="sub">Tap an icon to open (links open in new tab). Calculator opens inline.</div>
+  </div>
+</div>
+
+<!-- Calculator modal -->
+<div class="calc-backdrop" id="calcBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="calc" role="document">
+    <div class="disp" id="display">0</div>
+    <div class="kbd" id="keys">
+      <div class="k" data-key="7">7</div>
+      <div class="k" data-key="8">8</div>
+      <div class="k" data-key="9">9</div>
+      <div class="k" data-key="/">÷</div>
+
+      <div class="k" data-key="4">4</div>
+      <div class="k" data-key="5">5</div>
+      <div class="k" data-key="6">6</div>
+      <div class="k" data-key="*">×</div>
+
+      <div class="k" data-key="1">1</div>
+      <div class="k" data-key="2">2</div>
+      <div class="k" data-key="3">3</div>
+      <div class="k" data-key="-">−</div>
+
+      <div class="k" data-key="0">0</div>
+      <div class="k" data-key=".">.</div>
+      <div class="k" data-key="=">=</div>
+      <div class="k" data-key="+">+</div>
+
+      <div class="k" style="grid-column:span:4" data-key="c">Clear</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Calc logic
+  const openCalc = document.getElementById('openCalc');
+  const backdrop = document.getElementById('calcBackdrop');
+  const display = document.getElementById('display');
+  const keys = document.getElementById('keys');
+
+  function showCalc(){
+    backdrop.style.display='flex'; backdrop.setAttribute('aria-hidden','false');
+    // focus first key for keyboard users
+  }
+  function hideCalc(){
+    backdrop.style.display='none'; backdrop.setAttribute('aria-hidden','true');
+  }
+
+  openCalc.addEventListener('click', showCalc);
+  openCalc.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' ') showCalc(); });
+
+  backdrop.addEventListener('click', (e)=>{
+    if(e.target === backdrop) hideCalc();
+  });
+
+  let expr = '';
+  function updateDisp(v){ display.textContent = v; }
+
+  keys.addEventListener('click', (e)=>{
+    const k = e.target.closest('.k');
+    if(!k) return;
+    const key = k.dataset.key;
+    if(!key) return;
+    if(key==='c'){ expr=''; updateDisp('0'); return; }
+    if(key==='='){
+      try{
+        // safe eval: allow only digits, operators and dot
+        if(/^[0-9+\-*/.()%\s]+$/.test(expr)){
+          // eslint-disable-next-line no-eval
+          const res = eval(expr);
+          expr = String(res);
+          updateDisp(expr);
+        } else {
+          updateDisp('Error');
+          expr='';
+        }
+      }catch(err){ updateDisp('Error'); expr=''; }
+      return;
+    }
+    // map unicode operators to JS ones
+    const map = {'×':'*','÷':'/' ,'−':'-'};
+    const out = map[key] || key;
+    expr += out;
+    updateDisp(expr);
+  });
+
+  // keyboard support inside calc
+  document.addEventListener('keydown',(e)=>{
+    if(backdrop.style.display==='flex'){
+      if(e.key === 'Escape'){ hideCalc(); return; }
+      const allowed = '0123456789+-*/.=()';
+      if(allowed.includes(e.key)){
+        if(e.key === '.') expr += '.';
+        else if(e.key === '=') { /* ignore, user will press Enter */ }
+        else expr += e.key;
+        updateDisp(expr||'0');
+      }
+      if(e.key === 'Enter') {
+        try{
+          if(/^[0-9+\-*/.()%\s]+$/.test(expr)){
+            // eslint-disable-next-line no-eval
+            expr = String(eval(expr));
+            updateDisp(expr);
+          } else { updateDisp('Error'); expr=''; }
+        }catch{ updateDisp('Error'); expr=''; }
+      }
+      if(e.key === 'Backspace'){ expr = expr.slice(0,-1); updateDisp(expr||'0'); }
+    }
+  });
+
+  // Accessibility: trap focus quickly when open (basic)
+  backdrop.addEventListener('keydown', (e)=>{
+    if(e.key==='Tab'){
+      e.preventDefault();
+      const focusable = backdrop.querySelectorAll('.k');
+      if(focusable.length) focusable[0].focus();
+    }
+  });
+</script>
+</body>
+</html>
